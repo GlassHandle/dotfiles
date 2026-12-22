@@ -1,4 +1,5 @@
 """Use current Wallust swatches or render just those swatches in private tmpfs."""
+import colorsys
 import os
 import re
 import json
@@ -82,3 +83,10 @@ def rgb(colors):
     if len(result)==2:
         result.insert(1,tuple((a+b)*.5 for a,b in zip(*result)))
     return result*3 if len(result)==1 else result
+
+
+def vivid(color):
+    hue, saturation, value = colorsys.rgb_to_hsv(*color)
+    # Boost midrange saturation while keeping grays neutral and preserving hue.
+    saturation += 0.85 * saturation * (1 - saturation)
+    return colorsys.hsv_to_rgb(hue, saturation, 0.80 + 0.20 * value)

@@ -114,9 +114,17 @@ vec4 waterfall(vec2 p) {
     return ink(tint(sat(amp*1.17)),sat(amp*1.75)*(1.-smoothstep(.68,1.,p.y)));
 }
 vec4 ambient(vec2 p) {
-    float s=.5+.5*sin(4.*p.x+clockTime*.32);
-    float a=(energy*1.5+bass*.42)*(.65+.35*s)*exp(-p.y*3.6);
-    return ink(tint(.72*p.x+.28*s),a*(1.-smoothstep(.56,1.,p.y)));
+    float drive=sqrt(sat(1.45*energy+.55*bass));
+    float drift=sin(7.*p.x-.32*clockTime);
+    float x=p.x+.055*p.y*drift;
+    float pool=.5+.5*cos(21.*x+1.35*drift+.48*clockTime);
+    pool*=.76+.24*sin(12.*x-.56*clockTime);
+    float reach=.31+.29*pool+.40*drive;
+    float halo=(1.-smoothstep(0.,reach,p.y))*(.46+.54*pool);
+    float rim=exp(-24.*p.y);
+    float a=(.24+.75*drive)*halo+(.22+.24*drive)*rim;
+    vec3 color=tint(sat(x+.12*drift));
+    return ink(mix(color,vec3(1.),.22*rim),a);
 }
 void main(){
     vec2 p=vec2(uv.x,1.-uv.y);

@@ -195,7 +195,7 @@ class Desktop:
                     logging.exception('Wallpaper palette failed')
                 return False
             self.pool.submit(palette.derive,key).add_done_callback(lambda f: GLib.idle_add(done,f))
-        return palette.rgb(self.cache[key])
+        return [palette.vivid(color) for color in palette.rgb(self.cache[key])]
 
     def sync(self):
         monitors,layers = self.snapshot

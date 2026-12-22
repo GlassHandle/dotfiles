@@ -1,4 +1,5 @@
 """Logic and integration checks that require no live desktop."""
+import colorsys
 import os
 from pathlib import Path
 import json
@@ -13,6 +14,20 @@ sys.path.insert(0,str(project/'home/.config/hypr/visualizer'))
 from common import *
 from engine import Engine
 from desktop import Surface,Desktop
+import palette
+
+swatches = ['#605473', '#67a7dd', '#808080']
+desktop = SimpleNamespace(cache={'wall':swatches})
+with patch.object(palette, 'source', return_value='wall'):
+    auto = Desktop.gradient(desktop,'DP-1',DEFAULTS)
+manual = Desktop.gradient(desktop,'DP-1',dict(colors=swatches))
+assert manual == palette.rgb(swatches)
+for before, after in zip(manual,auto):
+    h,s,v = colorsys.rgb_to_hsv(*before)
+    hue,sat,val = colorsys.rgb_to_hsv(*after)
+    assert math.isclose(hue,h) and v < val <= 1
+    assert (s < sat <= 1) if s else sat == 0
+print('Automatic color boost, neutral grays and manual colors passed')
 
 origin=dict(x=-1920,y=108)
 def place(x,y,w,h):

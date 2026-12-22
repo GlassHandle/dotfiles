@@ -16,7 +16,7 @@ STATE = Path.home()/'.local/state/glass-hypr/visualizer.json'
 MODES = ('spectrum','wave','mirrored','particles','aurora','rain','pulse','digital','waterfall','ambient')
 BINS = 128
 # Height and spacing use logical pixels. Attack, decay and transition use milliseconds.
-DEFAULTS = dict(mode='wave',visible=True,height=174,opacity=0.72,bars=112,spacing=3,
+DEFAULTS = dict(mode='wave',visible=True,height=174,opacity=0.96,bars=112,spacing=3,
                 sensitivity=1.25,attack=32,decay=280,smoothing=0.24,bass=1.15,
                 fps=60,gravity=1.0,particle_decay=1.35,colors='auto',transition=420)
 RANGES = dict(height=(20,2160),opacity=(0,1),bars=(4,256),spacing=(0,60),

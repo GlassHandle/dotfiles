@@ -12,7 +12,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'home/.config/hypr/vis
 import opengl as gl
 from common import Placement,DEFAULTS,MODES,ROOT
 from engine import Engine
-from palette import rgb,BASE
+from palette import rgb,BASE,vivid
 egl=CDLL('libEGL.so.1')
 def func(key,result,*args):
     f=getattr(egl,'egl'+key)
@@ -40,7 +40,7 @@ for i in range(260):
     e.step(bytes(int(14+110*math.sin(k*.041+i*.021)**4+36*math.cos(.09*k+i*.11)**4) for k in range(128)),c,1/60)
 e.beat_age=.33
 def render(edge='top',w=384,h=144):
-    gpu.draw(Placement(edge,0,0,w,h),1,e,c,rgb(BASE))
+    gpu.draw(Placement(edge,0,0,w,h),1,e,c,[vivid(color) for color in rgb(BASE)])
     data=(gl.Byte*(4*w*h))()
     gl.ReadPixels(0,0,w,h,0x1908,0x1401,data)
     assert gl.GetError()==0
@@ -61,10 +61,24 @@ for i,mode in enumerate(MODES):
     e.weights=[float(i==j) for j in range(10)]
     data=render()
     alpha=data[3::4]
-    assert max(alpha)>8 and min(alpha)==0 and max(alpha)<=185, (mode,min(alpha),max(alpha))
+    assert max(alpha)>8 and min(alpha)==0 and max(alpha)<=math.ceil(c['opacity']*255), (mode,min(alpha),max(alpha))
+    if mode == 'spectrum':
+        assert max(alpha) >= 240
     print(mode,'alpha',max(alpha),'lit pixels',sum(v>0 for v in alpha))
-    if '--icons' in sys.argv:
+    if '--icons' in sys.argv or '--icon='+mode in sys.argv:
         icon(data,mode)
+e.weights=[float(m=='ambient') for m in MODES]
+for volume in (0.,.03,.35):
+    e.energy=e.bass=volume
+    alpha=render()[3::4]
+    assert max(alpha[:384])==0
+    if volume==0.:
+        assert 50 < max(alpha) < 130
+    elif volume==.03:
+        assert max(alpha)>150
+    else:
+        assert sum(alpha[95*384:96*384])/384 > 60
+print('Ambient idle glow, quiet response and spread passed')
 e.weights=[1.]+[0.]*9
 for edge in ('top','bottom','left','right'):
     w,h=(384,144) if edge in ('top','bottom') else (144,384)

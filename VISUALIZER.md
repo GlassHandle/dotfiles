@@ -31,7 +31,7 @@ Choose with `glass-viz mode spectrum`, replacing the last word with any name bel
 | ![](home/.config/hypr/visualizer/previews/pulse.png) | pulse | Expanding rings triggered by bass onsets |
 | ![](home/.config/hypr/visualizer/previews/digital.png) | digital | Segmented LED bars |
 | ![](home/.config/hypr/visualizer/previews/waterfall.png) | waterfall | Frequency history moving away from the bar |
-| ![](home/.config/hypr/visualizer/previews/ambient.png) | ambient | Soft glow at the bar edge |
+| ![](home/.config/hypr/visualizer/previews/ambient.png) | ambient | Drifting pools of light along Waybar glow faintly in silence and spread with bass and volume |
 
 ## Tune the effect
 
@@ -39,7 +39,7 @@ Choose with `glass-viz mode spectrum`, replacing the last word with any name bel
 glass-viz show
 glass-viz hide
 glass-viz mode aurora
-glass-viz set height 180 opacity 0.72 bars 112 spacing 3
+glass-viz set height 180 opacity 0.96 bars 112 spacing 3
 glass-viz set sensitivity 1.25 attack 32 decay 280 smoothing 0.24 bass 1.15
 glass-viz set gravity 1 particle_decay 1.35 fps 60 transition 420
 glass-viz colors '#89dceb' '#b4befe' '#cba6f7'
@@ -58,7 +58,9 @@ Each numeric option also works individually, for example `glass-viz height 150`.
 | gravity, particle_decay | 0.1–6, 0.1–8 |
 | fps | 10–120, targeting 60 by default |
 
-One hex color makes a solid palette, two or three make a gradient. Auto uses the existing JaKooLit Wallust palette. When a wallpaper is newer, the engine reads the awww output cache and HyDE wallpaper link, then uses the installed Wallust settings to extract colors in a private runtime folder. No terminal sequences or other theme templates run. Without Wallust, the saved CSS palette remains available. Wallust is an optional separate installation.
+Opacity defaults to 96%. For a softer effect, run `glass-viz opacity 0.72`. Auto brightens and saturates the JaKooLit Wallust colors for the visualizer alone. Manual hex colors bypass that adjustment. One color gives a solid fill and two or three create a gradient.
+
+When a wallpaper is newer, the engine reads the awww output cache and HyDE wallpaper link, then uses the installed Wallust settings to extract colors in a private runtime folder. No terminal sequences or other theme templates run. Without Wallust, the saved CSS palette remains available. Wallust is an optional separate installation.
 
 Use `hyprctl monitors` to find an output name. Per-monitor choices override just the specified fields of the default profile. Global controls change the defaults. Reset an output to resume inheriting all defaults.
 
