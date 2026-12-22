@@ -1,0 +1,42 @@
+{
+    "include": [
+        "$HOME/.config/hypr/waybar/Modules",
+        "$HOME/.config/hypr/waybar/ModulesWorkspaces",
+        "$HOME/.config/hypr/waybar/ModulesCustom",
+        "$HOME/.config/hypr/waybar/ModulesGroups",
+        "$HOME/.config/hypr/waybar/UserModules",
+    ],
+    "layer": "top",
+    "position": "top",
+    "modules-left": [
+        "custom/separator#blank",
+        "custom/hypr_layout",
+        "custom/separator#blank",
+        "hyprland/mode",
+        "hyprland/workspaces",
+        "custom/arrow10",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "hyprland/submap",
+    ],
+    "modules-right": [
+        "custom/arrow9",
+        "pulseaudio",
+        "custom/arrow8",
+        "network",
+        "custom/arrow7",
+        "memory",
+        "custom/arrow6",
+        "cpu",
+        "custom/arrow5",
+        "temperature",
+        "custom/arrow4",
+        "battery",
+        "custom/arrow2",
+        "tray",
+        "custom/arrow1",
+        "custom/nightlight",
+        "clock#2"
+    ],
+}

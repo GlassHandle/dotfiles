@@ -1,0 +1,189 @@
+#!/usr/bin/env -S python3 -B
+"""Control Glass Hypr's desktop audio visualizer for this Hyprland session."""
+from pathlib import Path
+import argparse
+import fcntl
+import json
+import logging
+import mmap
+import os
+import signal
+import subprocess as sp
+import sys
+import time
+
+sys.path.insert(0,str(Path.home()/'.config/hypr/visualizer'))
+from common import BINS,MODES,RANGES,ROOT,RUN,STATE,SIGNATURE,load,save,settings,validate
+
+def lock():
+    f = (RUN/'engine.lock').open('a+')
+    try:
+        fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.close()
+        return None
+    return f
+
+
+def running():
+    try:
+        with (RUN/'engine.lock').open('r') as f:
+            fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except FileNotFoundError:
+        pass
+    return False
+
+
+def start():
+    if running():
+        return
+    if not SIGNATURE or not os.getenv('WAYLAND_DISPLAY'):
+        raise RuntimeError('Start this from a Hyprland terminal')
+    with (RUN/'engine.log').open('a') as log:
+        proc=sp.Popen([sys.executable,'-B',__file__,'run'],stdin=sp.DEVNULL,stdout=log,stderr=log,
+                      start_new_session=True,env=dict(os.environ,GDK_BACKEND='wayland'))
+    for _ in range(50):
+        if running() and (RUN/'ready').is_file():
+            return
+        if proc.poll() not in (None,0):
+            break
+        time.sleep(.05)
+    if not running():
+        raise RuntimeError('Visualizer could not start. Check '+str(RUN/'engine.log'))
+
+
+def run():
+    held=lock()
+    if held is None:
+        return
+    try:
+        (RUN/'ready').unlink(missing_ok=True)
+        os.environ['GDK_BACKEND']='wayland'
+        logging.basicConfig(level=logging.INFO,format='%(asctime)s %(message)s')
+        import desktop
+        desktop.run()
+    finally:
+        (RUN/'ready').unlink(missing_ok=True)
+        (RUN/'active.json').unlink(missing_ok=True)
+        held.close()
+
+
+def meter():
+    signal.signal(signal.SIGPIPE,signal.SIG_DFL)
+    start()
+    with (RUN/'levels').open('rb') as f, mmap.mmap(f.fileno(),BINS,access=mmap.ACCESS_READ) as levels:
+        glyph='▁▂▃▄▅▆▇█'
+        prev=''
+        loops=0
+        while os.getppid()!=1:
+            data=levels[:]
+            text=''.join(glyph[min(7,max(data[i*BINS//10:(i+1)*BINS//10])//32)] for i in range(10))
+            if text!=prev or loops%40==0:
+                print(text,flush=True)
+                prev=text
+            if loops%40==0 and not running():
+                return
+            loops+=1
+            time.sleep(.05)
+
+
+def menu(c,monitor):
+    rows = [("✓ " if m==c['mode'] else "  ")+m.title()+'\0icon\x1f'+str(ROOT/'previews'/(m+'.png')) for m in MODES]
+    result=sp.run(['rofi','-no-config','-theme',str(ROOT/'menu.rasi'),'-dmenu','-i','-no-custom',
+                   '-show-icons','-format','i','-p','Audio','-selected-row',str(MODES.index(c['mode'])),
+                   '-mesg','Glass Hypr    /    '+(monitor or 'Default')+'    ·    Esc to cancel'],
+                  text=True,input='\n'.join(rows),stdout=sp.PIPE)
+    if result.returncode==1:
+        return None
+    result.check_returncode()
+    return MODES[int(result.stdout)]
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__,epilog='Example: glass-viz -m eDP-1 set height 160 opacity .65 bars 96')
+    p.add_argument('-m','--monitor',help='Wayland output name, e.g. eDP-1')
+    p.add_argument('command',nargs='?',default='menu',choices=['start','activate','run','status','meter','menu','mode',
+        'show','hide','toggle','next','set','colors','reset',*RANGES])
+    p.add_argument('values',nargs='*')
+    args=p.parse_intermixed_args()
+    cmd,mon,val=args.command,args.monitor,args.values
+    if mon and (len(mon)>100 or any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-' for ch in mon)):
+        p.error('Invalid monitor name')
+    if cmd not in ('set','colors','mode',*RANGES) and val:
+        p.error('Unexpected arguments')
+    if cmd=='activate':
+        sp.run(['hyprctl','reload'],check=True)
+        sp.run([str(ROOT.parent/'scripts/WaybarStartup.sh'),'--restart'],check=True)
+        cmd='start'
+    if cmd!='status':
+        RUN.mkdir(mode=0o700,parents=True,exist_ok=True)
+    if cmd=='run':
+        return run()
+    if cmd=='start':
+        return start()
+    if cmd=='meter':
+        return meter()
+    obj=load()
+    cur=settings(obj,mon)
+    if cmd=='status':
+        active=running()
+        runtime={}
+        if active and (RUN/'active.json').is_file():
+            runtime=json.loads((RUN/'active.json').read_text())
+        print(json.dumps(dict(running=active,session=str(RUN),file=str(STATE),**runtime,
+                              settings=cur,overrides=obj['monitors']),indent=2))
+        return
+    change={}
+    if cmd in ('show','hide','toggle'):
+        change['visible']=cmd=='show'
+    elif cmd in ('mode','next','menu'):
+        if cmd=='mode':
+            if len(val)!=1:
+                p.error('Choose one of '+', '.join(MODES))
+            mode=validate('mode',val[0].lower())
+        elif cmd=='menu':
+            mode=menu(cur,mon)
+            if not mode:
+                return
+        if cmd!='next':
+            change['mode']=mode
+    elif cmd=='colors':
+        change['colors']=validate('colors','auto' if val==['auto'] else val)
+    elif cmd!='reset':
+        pairs=val if cmd=='set' else [cmd]+val
+        if not pairs or len(pairs)%2:
+            p.error('Use setting/value pairs: '+', '.join(RANGES))
+        for name,v in zip(pairs[::2],pairs[1::2]):
+            key=name.replace('-','_')
+            if key not in RANGES:
+                p.error('Choose '+', '.join(RANGES))
+            change[key]=validate(key,v)
+    with (RUN/'edit.lock').open('a+') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        obj=load()
+        if cmd=='reset':
+            if mon:
+                obj['monitors'].pop(mon,None)
+            else:
+                obj['default']={}
+        else:
+            current=settings(obj,mon)
+            if cmd=='toggle':
+                change['visible']=not current['visible']
+            elif cmd=='next':
+                change['mode']=MODES[(MODES.index(current['mode'])+1)%len(MODES)]
+            dest=obj['monitors'].setdefault(mon,{}) if mon else obj['default']
+            dest.update(change)
+        save(obj)
+    print(f"{mon or 'default'}  "+json.dumps(change or settings(obj,mon)))
+    if SIGNATURE:
+        start()
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (ValueError,OSError,RuntimeError,sp.SubprocessError) as exc:
+        sys.exit('glass-viz: '+str(exc))

@@ -1,0 +1,60 @@
+{
+    "include": [
+        "$HOME/.config/hypr/waybar/Modules",
+        "$HOME/.config/hypr/waybar/ModulesWorkspaces",
+        "$HOME/.config/hypr/waybar/ModulesCustom",
+        "$HOME/.config/hypr/waybar/ModulesGroups",
+        "$HOME/.config/hypr/waybar/UserModules",
+    ],
+    "layer": "top",
+    "exclusive": true,
+    "passthrough": false,
+    "position": "top",
+    "spacing": 4,
+    "fixed-center": true,
+    "ipc": true,
+    "modules-left": [
+        "custom/separator#blank",
+        "custom/hypr_layout",
+        "custom/separator#blank",
+        "hyprland/workspaces#cam",
+        "custom/separator#line",
+        "mpris",
+        "group/notify",
+        "tray",
+        "wlr/taskbar"],
+    "modules-center": ["hyprland/submap", "hyprland/window"],
+    "modules-right": [
+        "custom/backlight",
+        "backlight/slider",
+        "custom/speaker",
+        "pulseaudio/slider",
+        "power-profiles-daemon",
+        "battery",
+        "clock#3",
+        "network",
+        "custom/nightlight"],
+    "pulseaudio/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal"
+    },
+
+    "custom/speaker": {
+        "exec": "echo '🔊'",
+        "interval": 1,
+        "format": "{}"
+    },
+
+    "backlight/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal"
+    },
+
+    "custom/backlight": {
+        "exec": "echo '✨'",
+        "interval": 1,
+        "format": "{}"
+    },
+}

@@ -1,0 +1,1 @@
+export HYPRLAND_CONFIG="$HOME/.config/hypr/hyprland.lua"

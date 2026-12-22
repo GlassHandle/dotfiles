@@ -1,0 +1,34 @@
+{
+    "include": [
+        "$HOME/.config/hypr/waybar/Modules",
+        "$HOME/.config/hypr/waybar/ModulesWorkspaces",
+        "$HOME/.config/hypr/waybar/ModulesCustom",
+        "$HOME/.config/hypr/waybar/ModulesGroups",
+        "$HOME/.config/hypr/waybar/UserModules",
+    ],
+    "layer": "top",
+    "exclusive": true,
+    "passthrough": false,
+    "position": "top",
+    "spacing": 5,
+    "fixed-center": false,
+    "ipc": true,
+    "margin-top": 5,
+    "width": 1000,
+    "modules-left": [
+        "custom/separator#blank",
+        "custom/hypr_layout",
+        "custom/separator#blank",
+        "clock#5",
+        "mpris",
+        "tray",
+        "group/notify"
+    ],
+    "modules-center": ["hyprland/submap", "hyprland/workspaces#kanji"],
+    "modules-right": [
+        "pulseaudio#1",
+        "backlight#2",
+        "battery",
+        "custom/nightlight"
+    ],
+}

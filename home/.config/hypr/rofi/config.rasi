@@ -1,0 +1,5 @@
+@import "~/.config/hypr/rofi/0-shared-fonts.rasi"
+
+@import "~/.config/hypr/rofi/00-terminal.rasi"
+
+@theme "~/.config/hypr/rofi/themes/KooL_style-4.rasi"

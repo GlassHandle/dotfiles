@@ -1,0 +1,39 @@
+@import "~/.config/rofi/config.rasi"
+
+mainbox {
+  children:
+    [ "inputbar", "message", "listview"];
+}
+
+configuration {
+  modi: "drun";
+}
+
+window {
+  width: inherit;
+  height: inherit;
+}
+
+entry {
+  expand: true;
+  placeholder: " 🖼️  Search / Choose Waybar Layout";
+}
+
+listview {
+  columns: 2;
+  lines: 7;
+  fixed-height: false;
+  margin: 10px;
+  scrollbar: true;
+  spacing: 6px;
+  cycle: true;
+}
+
+element-icon {
+  size: 0%;
+}
+element-text {
+  horizontal-align: 0.0;
+  margin: 0px;
+  padding: 0px;
+}

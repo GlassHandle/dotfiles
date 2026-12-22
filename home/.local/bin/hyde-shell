@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+export BIN_DIR="$HOME/.local/bin" LIB_DIR="$HOME/.local/lib" SHARE_DIR="$HOME/.local/share"
+export PATH="$BIN_DIR:$LIB_DIR/hyde:$PATH"
+case "$1" in
+    init) printf '%s\n' 'export HYDE_SHELL_INIT=1 BIN_DIR="$HOME/.local/bin" LIB_DIR="$HOME/.local/lib" SHARE_DIR="$HOME/.local/share"' 'source "$LIB_DIR/hyde/globalcontrol.sh"' ;;
+    logout) if uwsm check is-active; then exec uwsm stop; else exec hyprctl dispatch 'hl.dsp.exit()'; fi ;;
+    app) shift; exec app2unit.sh "$@" ;;
+    *) tool="${1%.sh}"; shift
+       [[ $tool =~ ^[a-zA-Z0-9_.-]+$ && -x $LIB_DIR/hyde/$tool.sh ]] || exit 127
+       exec "$LIB_DIR/hyde/$tool.sh" "$@" ;;
+esac

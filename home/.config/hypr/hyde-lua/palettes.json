@@ -1,0 +1,74 @@
+{
+  "Catppuccin Latte": [
+    "#eff1f5",
+    "#11111b",
+    "#dc8a78",
+    "#11111b"
+  ],
+  "Catppuccin Mocha": [
+    "#1e1e2e",
+    "#eff1f5",
+    "#f5e0dc",
+    "#11111b"
+  ],
+  "Decay Green": [
+    "#0d0f18",
+    "#a5b6cf",
+    "#86aaec",
+    "#11111b"
+  ],
+  "Edge Runner": [
+    "#0d0d0d",
+    "#eeeeec",
+    "#ffd86e",
+    "#000000"
+  ],
+  "Frosted Glass": [
+    "#FAFAFA",
+    "#5C616C",
+    "#48a8e8",
+    "#ffffff"
+  ],
+  "Graphite Mono": [
+    "#2C2C2C",
+    "#ffffff",
+    "#E0E0E0",
+    "#000000"
+  ],
+  "Gruvbox Retro": [
+    "#1d2021",
+    "#ddc7a1",
+    "#d4be98",
+    "#000000"
+  ],
+  "Material Sakura": [
+    "#fffaf3",
+    "#555169",
+    "#907aa9",
+    "#faf4ed"
+  ],
+  "Nordic Blue": [
+    "#434c5e",
+    "#d8dee9",
+    "#81a1c1",
+    "#fefefe"
+  ],
+  "Rosé Pine": [
+    "#191724",
+    "#e0def4",
+    "#faf4ed",
+    "#000000"
+  ],
+  "Synth Wave": [
+    "#2a2139",
+    "#cccccc",
+    "#fc29a8",
+    "#ffffff"
+  ],
+  "Tokyo Night": [
+    "#24283b",
+    "#c0caf5",
+    "#a9b1d6",
+    "#000000"
+  ]
+}

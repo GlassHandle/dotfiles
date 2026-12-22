@@ -1,0 +1,137 @@
+* {
+    color: #eceff4;
+    border: 0;
+    border-radius: 0;
+    padding: 0 0;
+    font-family: "Symbols Nerd Font Mono";
+    font-size: 15px;
+    margin-right: 5px;
+    margin-left: 5px;
+    padding-bottom: 2px;
+}
+
+window#waybar {
+    background: rgba(0, 0, 0, 0.65);
+    border-radius: 20px;
+}
+
+#workspaces button {
+    padding: 2px 0;
+    border-bottom: 2px solid #d8dee9;
+    color: #eceff4;
+    margin-top: 2px;
+}
+
+#workspaces button.active {
+    border-color: #81a1c1;
+}
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#idle_inhibitor,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#tray,
+#window,
+#custom-menu,
+#custom-power {
+    padding: 0 3px;
+    border-bottom: 2px solid #d8dee9;
+}
+
+#clock {
+    color: #a3be8c;
+}
+
+#backlight {
+    color: #ebcb8b;
+}
+
+#battery {
+    color: #d8dee9;
+}
+
+#battery.charging {
+    color: #81a1c1;
+}
+
+@keyframes blink {
+    to {
+        color: #4c566a;
+        background-color: #eceff4;
+    }
+}
+
+#battery.critical:not(.charging) {
+    background: #bf616a;
+    color: #eceff4;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+#cpu {
+    color: #a3be8c;
+}
+
+#memory {
+    color: #d3869b;
+}
+
+#temperature {
+    color: #8fbcbb;
+}
+
+#temperature.critical {
+    color: #bf616a;
+}
+
+#network {
+    color: #a3be8c;
+}
+
+#network.disabled,
+#network.disconnected {
+    color: #bf616a;
+}
+
+#pulseaudio {
+    color: #b48ead;
+}
+
+#pulseaudio.muted {
+    color: #e20548;
+}
+
+#idle_inhibitor {
+    color: #ebcb8b;
+}
+
+#tray {
+    border-style: hidden;
+}
+
+#custom-menu {
+    font-size: 20px;
+    background-image: url("launcher.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    border-style: hidden;
+}
+
+#custom-power {
+    border-style: hidden;
+    margin-top: 2px;
+}
+
+#window {
+    border-style: hidden;
+    margin-top: 1px;
+}

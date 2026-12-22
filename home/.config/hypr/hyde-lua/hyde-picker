@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Glass Hypr selectors. Waybar colors are independent."""
+import json, os, re, random, subprocess as sp, sys, time, unicodedata
+from pathlib import Path
+
+home = Path.home()
+cfg, data = home/'.config', home/'.local/share'
+themes, gtk = cfg/'hyde/themes', data/'themes'
+state = home/'.local/state/glass-hypr/theme'
+presets = json.loads(Path(__file__).with_name('palettes.json').read_text())
+cache = home/'.cache/hyde/wall.set'
+images = {'.jpg','.jpeg','.png','.webp','.gif','.bmp'}
+selector = data/'hyde/rofi/themes/selector.rasi'
+
+def write(path, text):
+    if path.is_symlink():
+        raise ValueError(f"Refusing to overwrite a link: {path}")
+    if path.exists() and path.read_text() == text:
+        return
+    tmp = path.with_name(f'.{path.name}.{os.getpid()}')
+    with tmp.open('x') as f:
+        f.write(text)
+    tmp.chmod(path.stat().st_mode & 0o777 if path.exists() else 0o600)
+    tmp.replace(path)
+
+def link(path, dest):
+    if path.is_symlink() and path.resolve() == dest:
+        return
+    if path.exists() and not path.is_symlink():
+        raise ValueError(f"Existing data at {path} preserved")
+    path.parent.mkdir(exist_ok=True, parents=True)
+    tmp = path.with_name(f'.{path.name}.{os.getpid()}')
+    tmp.symlink_to(dest)
+    tmp.replace(path)
+
+def gtk_name(name):
+    return unicodedata.normalize('NFKD',name).encode('ascii','ignore').decode().replace(' ','-')
+
+def palette(name):
+    base = gtk/gtk_name(name)/'gtk-3.0'
+    if not (base/'gtk.css').is_file(): return presets[name]
+    css = (base/'gtk.css').read_text()
+    if 'resource:///org/numixproject' in css:
+        css = (base/'dist/gtk.css').read_text()
+    def color(key):
+        value = re.search(r'@define-color\s+theme_'+key+r'_color\s+([^;]+);',css)
+        if not value:
+            raise ValueError(f'No {key} color in {base}')
+        v = value[1].strip()
+        if v.startswith('rgba('):
+            return '#%02x%02x%02x' % tuple(map(int,v[5:].split(',')[:3]))
+        if v=='white': return '#ffffff'
+        if re.fullmatch('#[a-fA-F0-9]{3}',v): return '#'+''.join(c*2 for c in v[1:])
+        if not re.fullmatch('#[a-fA-F0-9]{6}',v): raise ValueError(v)
+        return v
+    return [color(k) for k in ('bg','fg','selected_bg','selected_fg')]
+
+def rofi_colors(colors):
+    bg,fg,accent,on = colors
+    return f'* {{ main-bg: {bg}; main-fg: {fg}; main-br: {accent}; select-bg: {accent}; select-fg: {on}; }}\n'
+
+def theme_css(colors):
+    bg,fg,accent,on = colors
+    def mix(a,b,t):
+        return '#' + ''.join(f'{round(x*(1-t)+y*t):02x}' for x,y in
+                             zip(bytes.fromhex(a[1:]),bytes.fromhex(b[1:])))
+    tones = [bg,accent,mix(fg,accent,.4),fg,accent,mix(fg,accent,.7),fg,fg,
+             mix(bg,fg,.48),accent,mix(fg,accent,.3),fg,accent,mix(fg,accent,.6),fg,fg]
+    values = {'foreground':fg,'background':bg,'background-alt':f'alpha({bg}, 0.25)',
+              'cursor':accent, 'prism-ink':on}
+    values.update({f'color{i}':v for i,v in enumerate(tones)})
+    return ''.join(f'@define-color {k} {v};\n' for k,v in values.items())
+
+def apply_theme(name):
+    colors = palette(name)
+    bg,fg,accent,on = colors
+    write(cfg/'rofi/theme.rasi',rofi_colors(colors))
+    lock = {'pry1':bg,'pry2':bg,'pry3':accent,'pry4':accent,'txt1':fg,'txt2':fg,
+            'txt3':on,'txt4':on,'1xa9':fg,'2xa9':accent,'3xa9':fg,'4xa9':fg}
+    write(cfg/'hypr/themes/colors.conf',''.join(
+        f'$wallbash_{k} = {v[1:]}\n$wallbash_{k}_rgba = rgba({v[1:]}ff)\n' for k,v in lock.items()))
+    state.parent.mkdir(parents=True,exist_ok=True)
+    write(state,name+'\n')
+    key = gtk_name(name)
+    if (gtk/key/'gtk-3.0/gtk.css').is_file():
+        sp.run(['gsettings','set','org.gnome.desktop.interface','gtk-theme',key],check=False)
+
+def catalog():
+    return {name:(themes/name/'wall.set').resolve() for name in presets}
+
+def wallpapers(name):
+    paths = [themes/name/'wallpapers',home/'Pictures/wallpapers']
+    paths.extend(sorted(themes.glob('*/wallpapers')))
+    files = {}
+    for root in dict.fromkeys(paths):
+        for p in sorted(root.rglob('*')):
+            if p.suffix.lower() in images and p.is_file() and not re.search(r'[\x00-\x1f]',str(p)):
+                label = p.name+'  ·  '+(root.parent.name if root.parent!=home/'Pictures' else 'Pictures')
+                files.setdefault(p.resolve(),label)
+    if not files:
+        for p in sorted(Path('/usr/share/hypr').glob('wall*.png')):
+            files[p]=p.name
+    return list(files.values()),list(files)
+
+def choose(labels,icons,current):
+    rows=''.join(f'{label}\0icon\x1f{icon}\n' for label,icon in zip(labels,icons))
+    override = """window {width: 94%; border-radius: 16px;}
+    listview {columns: 3; lines: 1; padding: 1.2em; spacing: 1em; reverse: false;}
+    element {orientation: vertical; padding: 0.6em; border-radius: 12px;}
+    element-icon {size: 15em; border-radius: 10px; horizontal-align: 0.5;}
+    element-text {enabled: true; horizontal-align: 0.5;}"""
+    result=sp.run(['rofi','-no-config','-dmenu','-show-icons','-i','-no-custom','-format','i',
+                   '-theme',str(selector),'-theme-str',override,'-selected-row',str(current)],
+                  input=rows,text=True,capture_output=True)
+    if result.returncode==1 and not result.stderr.strip(): sys.exit(0)
+    if result.returncode or not result.stdout.strip().isdigit():
+        raise ValueError(result.stderr.strip() or 'Rofi returned no selection')
+    return int(result.stdout)
+
+def display(path,restore):
+    if not path.is_file(): raise ValueError(f'Missing image {path}')
+    if sp.run(['awww','query'],stdout=sp.DEVNULL,stderr=sp.DEVNULL).returncode:
+        sp.Popen(['awww-daemon'],start_new_session=True,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
+        for _ in range(50):
+            time.sleep(.1)
+            if not sp.run(['awww','query'],stdout=sp.DEVNULL,stderr=sp.DEVNULL).returncode: break
+        else: raise ValueError('awww-daemon did not become ready')
+    sp.run(['awww','img',str(path),'--transition-type','none' if restore else 'fade'],check=True)
+
+def bar_choice(action, value):
+    """Only this menu changes Waybar colors. Leave the style and layout links alone."""
+    bar = cfg/'hypr/waybar'
+    dest = bar/'manual.css'
+    names = ['Style defaults', *presets]
+    text = dest.read_text() if dest.exists() else ''
+    current = next((i for i,n in enumerate(names) if text.startswith(f'/* {n} */')),0)
+    if action=='set':
+        index = names.index(value)
+    else:
+        result = sp.run(['rofi','-no-config','-dmenu','-i','-no-custom','-format','i',
+                         '-p','Waybar colors','-selected-row',str(current)],
+                        text=True,input='\n'.join(names),capture_output=True)
+        if result.returncode: return
+        index = int(result.stdout)
+    name = names[index]
+    css = f'/* {name} */\n'
+    if index:
+        bg,fg,accent,on = palette(name)
+        css += theme_css((bg,fg,accent,on))
+        css += f"""
+@define-color bar_bg {bg};
+@define-color bar_fg {fg};
+@define-color bar_accent {accent};
+@define-color bar_ink {on};
+window#waybar {{ background-color: transparent; color: @bar_fg; }}
+window#waybar .modules-left, window#waybar .modules-center, window#waybar .modules-right {{
+    background-image: none; background-color: @bar_bg; color: @bar_fg;
+}}
+window#waybar .module, window#waybar #workspaces button, window#waybar #taskbar button {{
+    background-image: none; background-color: @bar_bg;
+    color: @bar_fg; border-color: @bar_accent; text-shadow: none;
+}}
+window#waybar #clock, window#waybar #custom-menu, window#waybar #workspaces button.active,
+window#waybar #taskbar button.active, window#waybar .module:hover, window#waybar #workspaces button:hover {{
+    background-image: none; background-color: @bar_accent; color: @bar_ink;
+}}
+window#waybar #battery.critical, window#waybar #temperature.critical,
+window#waybar #workspaces button.urgent {{ background: #b91c1c; color: white; }}
+"""
+    write(dest,css)
+    sp.run([str(cfg/'hypr/hyde-lua/waybar.sh'),'--restart'],check=True)
+
+
+def main(mode,action='select',value=None):
+    if mode=='bar':
+        return bar_choice(action,value)
+    items=catalog()
+    name=state.read_text().strip() if state.exists() else 'Graphite Mono'
+    if name not in items: raise ValueError('Unknown current theme '+name)
+    if mode=='check':
+        for key in items: print(key,*palette(key))
+        print(len(items),'themes,',len(wallpapers(name)[0]),'images')
+        return
+    if not os.getenv('HYPRLAND_INSTANCE_SIGNATURE'): raise ValueError('Run inside Hyprland')
+    if mode=='restore':
+        if cache.is_file():
+            display(cache.resolve(),True)
+        else:
+            choices=wallpapers(name)[1]
+            if choices: display(items[name] if items[name].is_file() else choices[0],True)
+        return
+    if mode=='theme':
+        labels,icons=list(items),list(items.values())
+        current=labels.index(name)
+    else:
+        labels,icons=wallpapers(name)
+        last=cache.resolve() if cache.is_file() else items[name]
+        current=icons.index(last) if last in icons else 0
+    if not labels: raise ValueError('Add images in ~/Pictures/wallpapers')
+    if action=='select' and mode=='theme' and not all(p.is_file() for p in icons):
+        result=sp.run(['rofi','-no-config','-dmenu','-i','-no-custom','-format','i','-p','Desktop palette'],
+                      text=True,input='\n'.join(labels),capture_output=True)
+        if result.returncode: return
+        index=int(result.stdout)
+    elif action=='select': index=choose(labels,icons,current)
+    elif action=='next': index=(current+1)%len(labels)
+    elif action=='previous': index=(current-1)%len(labels)
+    elif action=='random': index=random.randrange(len(labels))
+    elif action=='set': index=labels.index(value) if mode=='theme' else icons.index(Path(value).resolve())
+    else: raise ValueError('Unknown selection mode')
+    path=icons[index]
+    if mode=='theme': palette(labels[index])
+    if path.is_file():
+        display(path,False)
+        link(cache,path)
+    if mode=='theme':
+        apply_theme(labels[index])
+
+if __name__=='__main__':
+    try: main(*sys.argv[1:])
+    except (OSError,ValueError,sp.SubprocessError,IndexError) as error:
+        print(error,file=sys.stderr)
+        sp.run(['notify-send','HyDE selector',str(error)[:250]],check=False)
+        sys.exit(1)
