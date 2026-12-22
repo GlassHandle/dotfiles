@@ -30,6 +30,10 @@ with tempfile.TemporaryDirectory(prefix='glass-test-') as tmp:
                PATH='/usr/bin:/bin', LANG='C.UTF-8')
     run(install, '--dry-run')
     assert not list(home.iterdir())
+    pictures = home/'Pictures'
+    pictures.symlink_to(root)
+    assert 'Add Pictures/' not in run(install, '--dry-run')
+    pictures.unlink()
     hypr = home/'.config/hypr'
     hypr.mkdir(parents=True)
     entry = hypr/'hyprland.lua'
@@ -47,7 +51,16 @@ with tempfile.TemporaryDirectory(prefix='glass-test-') as tmp:
     assert default.samefile(hypr/'waybar/config')
     result = run('Hyprland', '--verify-config', '-c', entry)
     assert 'config ok' in result, result[-1500:]
-    print(run(hypr/'hyde-lua/hyde-picker', 'check').splitlines()[-1])
+    picker = hypr/'hyde-lua/hyde-picker'
+    print(run(picker, 'check').splitlines()[-1])
+    walls = pictures/'wallpapers/Glass-Hypr'
+    expected = {walls/p.name for p in (repo/'home/Pictures/wallpapers/Glass-Hypr').glob('*.png')}
+    found = run('python3', '-B', '-c', """
+import runpy, sys
+for path in runpy.run_path(sys.argv[1])['wallpapers']('Graphite Mono')[1]:
+    print(path)
+""", picker)
+    assert expected and set(map(Path, found.splitlines())) == expected
     for script in (hypr/'scripts').glob('*.sh'):
         run('bash', '-n', script)
     bar = hypr/'waybar'
@@ -69,10 +82,15 @@ with tempfile.TemporaryDirectory(prefix='glass-test-') as tmp:
     assert entry.read_text() == '-- old' and other.read_text() == 'unrelated'
     assert default.readlink() == Path('../hypr/keep')
     assert not (bar/'active.css').exists()
+    assert not any(path.exists() for path in expected)
+    personal = walls/'ember-ridge.png'
+    personal.write_bytes(b'personal wallpaper')
     run(install)
+    assert personal.read_bytes() == b'personal wallpaper'
     backup2, = set(backups.iterdir()) - {backup}
     entry.write_text('-- later edit')
     assert 'Kept later edit' in run(install, '--restore', backup2.name, success=False)
     assert entry.read_text() == '-- later edit'
+    assert personal.read_bytes() == b'personal wallpaper'
     run(install, '--restore', '..', success=False)
     print('Dry run, reinstall, rollback and later edits passed')

@@ -53,7 +53,17 @@ Restore keeps later edits and reports skipped files with a nonzero exit status. 
 
 The starting layout is TOP-Default with Colored-Translucent and Style defaults. Graphite Mono supplies the desktop palette. Wave starts visible, with automatic wallpaper colors. Windows use 90% active and 75% inactive opacity by default, with blur off. Application-specific rules live in `rules.lua`. A manual palette takes precedence over the colors supplied by a style. Choose **Style defaults** to see the original colors. Some styles suit horizontal bars better than vertical ones.
 
-Add personal images in `~/Pictures/wallpapers`. The selector also checks installed HyDE theme folders and falls back to Hyprland's system images. The 12 desktop palettes update Rofi and Hyprlock. Matching local GTK themes can also be used. The repo excludes personal wallpapers, full GTK theme packs, browser profiles and shell history. The portable monitor rule uses preferred mode and automatic scaling. Hardware-specific NVIDIA settings are omitted.
+The 12 desktop palettes update Rofi and Hyprlock. Matching local GTK themes can also be used. The repo excludes personal wallpapers, full GTK theme packs, browser profiles and shell history. The portable monitor rule uses preferred mode and automatic scaling. Hardware-specific NVIDIA settings are omitted.
+
+## Wallpapers
+
+Press **Super + Shift + W** to choose a wallpaper. Add your own images anywhere under `~/Pictures/wallpapers/` and reopen the picker. It also scans installed HyDE theme folders and falls back to Hyprland's system images.
+
+The installer copies these [three wallpapers](home/Pictures/wallpapers/Glass-Hypr/) to `~/Pictures/wallpapers/Glass-Hypr/`. It skips existing filenames and symlinked directories. Click a preview to open the full image.
+
+| Glacial Tide | Ember Ridge | Moonlit Inlet |
+| --- | --- | --- |
+| [![Cyan and lilac glass ribbon](home/Pictures/wallpapers/Glass-Hypr/glacial-tide.png)](home/Pictures/wallpapers/Glass-Hypr/glacial-tide.png) | [![Sunset over mountain ridges](home/Pictures/wallpapers/Glass-Hypr/ember-ridge.png)](home/Pictures/wallpapers/Glass-Hypr/ember-ridge.png) | [![Moonlit lake and cabin](home/Pictures/wallpapers/Glass-Hypr/moonlit-inlet.png)](home/Pictures/wallpapers/Glass-Hypr/moonlit-inlet.png) |
 
 ## Desktop audio visualizer
 

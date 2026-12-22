@@ -14,22 +14,30 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'home'
 HOME = Path.home().resolve()
 BACKUPS = HOME / '.local/state/glass-hypr/backups'
+WALLPAPERS = Path('Pictures/wallpapers/Glass-Hypr')
 
 
 def die(reason):
     raise SystemExit(reason)
 
 
-def target(name):
+def target(name, *, planning=False):
     rel = Path(name)
-    if rel.is_absolute() or '..' in rel.parts or rel.parts[0] not in {'.config', '.local'}:
+    wallpaper = rel.parent == WALLPAPERS and rel.suffix == '.png'
+    if not rel.parts or rel.is_absolute() or '..' in rel.parts or (
+            rel.parts[0] not in {'.config', '.local'} and not wallpaper):
         die(f'Invalid install path {name}')
-    dest = HOME / rel
-    for parent in dest.parents:
-        if parent == HOME:
-            break
+    parent = HOME
+    for part in rel.parts[:-1]:
+        parent = parent / part
         if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            if planning and wallpaper:
+                print('Skipping wallpaper under', parent)
+                return None
             die(f'Cannot safely merge through {parent}. No directory was replaced.')
+    dest = HOME / rel
+    if planning and wallpaper and (dest.is_symlink() or dest.exists()):
+        return None
     return dest
 
 
@@ -84,8 +92,13 @@ def plan():
                 die(f'Invalid link {src}')
         elif src.is_dir():
             continue
-        name = str(src.relative_to(SOURCE))
-        dest = target(name)
+        rel = src.relative_to(SOURCE)
+        name = str(rel)
+        if rel.parent == WALLPAPERS and src.is_symlink():
+            die(f'Invalid wallpaper link {src}')
+        dest = target(name, planning=True)
+        if dest is None:
+            continue
         old, new = stamp(dest), stamp(src)
         if old == new:
             continue
