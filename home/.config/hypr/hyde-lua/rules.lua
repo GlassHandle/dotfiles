@@ -1,3 +1,6 @@
+-- Keep applications that restore maximized windows in the tiling layout.
+hl.window_rule({name="suppress-maximize-events", match={class=".*"}, suppress_event="maximize"})
+
 hl.window_rule({match={initial_title="^(Open File)$"}, tag="+common-popups"})
 hl.window_rule({match={title="^(Choose Files)$"}, tag="+common-popups"})
 hl.window_rule({match={title="^(Save As)$"}, tag="+common-popups"})
