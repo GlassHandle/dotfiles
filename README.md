@@ -59,11 +59,21 @@ The 12 desktop palettes update Rofi and Hyprlock. Matching local GTK themes can 
 
 Press **Super + Shift + W** to choose a wallpaper. Add your own images anywhere under `~/Pictures/wallpapers/` and reopen the picker. It also scans installed HyDE theme folders and falls back to Hyprland's system images.
 
-The installer copies these [three wallpapers](home/Pictures/wallpapers/Glass-Hypr/) to `~/Pictures/wallpapers/Glass-Hypr/`. It skips existing filenames and symlinked directories. Click a preview to open the full image.
+The installer copies the [Glass Hypr originals](home/Pictures/wallpapers/Glass-Hypr/) and [eight anime wallpapers](home/Pictures/wallpapers/Anime/) into the corresponding `Glass-Hypr/` and `Anime/` folders under `~/Pictures/wallpapers/`. It skips existing filenames and symlinked directories. Click a preview to open the full image.
 
 | Glacial Tide | Ember Ridge | Moonlit Inlet |
 | --- | --- | --- |
 | [![Cyan and lilac glass ribbon](home/Pictures/wallpapers/Glass-Hypr/glacial-tide.png)](home/Pictures/wallpapers/Glass-Hypr/glacial-tide.png) | [![Sunset over mountain ridges](home/Pictures/wallpapers/Glass-Hypr/ember-ridge.png)](home/Pictures/wallpapers/Glass-Hypr/ember-ridge.png) | [![Moonlit lake and cabin](home/Pictures/wallpapers/Glass-Hypr/moonlit-inlet.png)](home/Pictures/wallpapers/Glass-Hypr/moonlit-inlet.png) |
+
+### Anime
+
+| Rimuru and Milim | The Quintessential Quintuplets | Steins;Gate | Death Note |
+| --- | --- | --- | --- |
+| [![Rimuru and Milim](home/Pictures/wallpapers/Anime/Rimuru-and-Milim-Starfall.png)](home/Pictures/wallpapers/Anime/Rimuru-and-Milim-Starfall.png) | [![The Quintessential Quintuplets](home/Pictures/wallpapers/Anime/Quintuplets-Last-Train.png)](home/Pictures/wallpapers/Anime/Quintuplets-Last-Train.png) | [![Steins;Gate](home/Pictures/wallpapers/Anime/Steins-Gate-Worldline.png)](home/Pictures/wallpapers/Anime/Steins-Gate-Worldline.png) | [![Death Note](home/Pictures/wallpapers/Anime/Death-Note-The-Gambit.png)](home/Pictures/wallpapers/Anime/Death-Note-The-Gambit.png) |
+
+| Frieren | Jujutsu Kaisen | Cowboy Bebop | Your Name |
+| --- | --- | --- | --- |
+| [![Frieren](home/Pictures/wallpapers/Anime/Frieren-Blue-Moon.png)](home/Pictures/wallpapers/Anime/Frieren-Blue-Moon.png) | [![Jujutsu Kaisen](home/Pictures/wallpapers/Anime/Jujutsu-Kaisen-Infinity.png)](home/Pictures/wallpapers/Anime/Jujutsu-Kaisen-Infinity.png) | [![Cowboy Bebop](home/Pictures/wallpapers/Anime/Cowboy-Bebop-Red-Eye.png)](home/Pictures/wallpapers/Anime/Cowboy-Bebop-Red-Eye.png) | [![Your Name](home/Pictures/wallpapers/Anime/Your-Name-After-the-Rain.png)](home/Pictures/wallpapers/Anime/Your-Name-After-the-Rain.png) |
 
 ## Desktop audio visualizer
 

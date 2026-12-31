@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'home'
 HOME = Path.home().resolve()
 BACKUPS = HOME / '.local/state/glass-hypr/backups'
-WALLPAPERS = Path('Pictures/wallpapers/Glass-Hypr')
+WALLPAPER_DIRS = {Path('Pictures/wallpapers/Glass-Hypr'), Path('Pictures/wallpapers/Anime')}
 
 
 def die(reason):
@@ -23,7 +23,7 @@ def die(reason):
 
 def target(name, *, planning=False):
     rel = Path(name)
-    wallpaper = rel.parent == WALLPAPERS and rel.suffix == '.png'
+    wallpaper = rel.parent in WALLPAPER_DIRS and rel.suffix == '.png'
     if not rel.parts or rel.is_absolute() or '..' in rel.parts or (
             rel.parts[0] not in {'.config', '.local'} and not wallpaper):
         die(f'Invalid install path {name}')
@@ -94,7 +94,7 @@ def plan():
             continue
         rel = src.relative_to(SOURCE)
         name = str(rel)
-        if rel.parent == WALLPAPERS and src.is_symlink():
+        if rel.parent in WALLPAPER_DIRS and src.is_symlink():
             die(f'Invalid wallpaper link {src}')
         dest = target(name, planning=True)
         if dest is None:

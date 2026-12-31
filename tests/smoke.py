@@ -54,7 +54,8 @@ with tempfile.TemporaryDirectory(prefix='glass-test-') as tmp:
     picker = hypr/'hyde-lua/hyde-picker'
     print(run(picker, 'check').splitlines()[-1])
     walls = pictures/'wallpapers/Glass-Hypr'
-    expected = {walls/p.name for p in (repo/'home/Pictures/wallpapers/Glass-Hypr').glob('*.png')}
+    expected = {home/p.relative_to(repo/'home') for p in (repo/'home/Pictures/wallpapers').glob('*/*.png')}
+    assert len(list((walls.parent/'Anime').glob('*.png'))) == 8
     found = run('python3', '-B', '-c', """
 import runpy, sys
 for path in runpy.run_path(sys.argv[1])['wallpapers']('Graphite Mono')[1]:
